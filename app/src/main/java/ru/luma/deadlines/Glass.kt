@@ -55,6 +55,12 @@ private val brightEdge = Brush.verticalGradient(
 internal enum class Glass(val fill: Brush, val edge: Brush = faintEdge) {
     CARD(Brush.verticalGradient(0f to Color(0xFF191919), .22f to Color(0xFF0D0D0D),
         .7f to Color(0xFF080808), 1f to Color(0xFF0E0E0E))),
+    HIGH_PRIORITY(Brush.verticalGradient(0f to Color(0xFF44262E), .22f to Color(0xFF2D131C),
+        .72f to Color(0xFF200E15), 1f to Color(0xFF271019)),
+        Brush.verticalGradient(listOf(Color(0xA6BC858F), Color(0x666B3845)))),
+    LOW_PRIORITY(Brush.verticalGradient(0f to Color(0xFF263F34), .22f to Color(0xFF14291F),
+        .72f to Color(0xFF0D1D16), 1f to Color(0xFF10241A)),
+        Brush.verticalGradient(listOf(Color(0xA68BAF9D), Color(0x66507562)))),
     TRACK(Brush.verticalGradient(listOf(Color(0xFF111112), Color(0xFF060606)))),
     FIELD(Brush.verticalGradient(listOf(Color(0xFF202021), Color(0xFF161617)))),
     BUTTON(Brush.verticalGradient(0f to Color(0xFF353537), .24f to Color(0xFF242426),

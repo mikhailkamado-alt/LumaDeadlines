@@ -318,6 +318,13 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
     val task = row.task
     val done = task.completedAt != null
     val bin = task.deletedAt != null
+    val cardStyle = when {
+        selected -> Glass.SELECTED
+        done || bin -> Glass.CARD
+        task.priority > 0 -> Glass.HIGH_PRIORITY
+        task.priority < 0 -> Glass.LOW_PRIORITY
+        else -> Glass.CARD
+    }
     val below = LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenWidthDp < 345 ||
         row.badge.length > 14 || bin
     var dx by remember { mutableFloatStateOf(0f) }
@@ -352,7 +359,7 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
             }
         }
         Row(Modifier.fillMaxWidth().graphicsLayer { translationX = shifted.value }
-            .lumaAction(edit, 17.dp, if (selected) Glass.SELECTED else Glass.CARD,
+            .lumaAction(edit, 17.dp, cardStyle,
                 clickLabel = if (selecting) "Выбрать" else if (bin) "Восстановить или удалить" else "Редактировать задание")
             .heightIn(min = 70.dp).padding(end = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             var position by remember { mutableStateOf<LayoutCoordinates?>(null) }
@@ -375,12 +382,11 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
             }
             Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (task.priority == 1) {
-                        Text("!", Modifier.padding(end = 5.dp).semantics { contentDescription = "Высокий приоритет" },
-                            color = Red, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Text(task.title, Modifier.weight(1f, fill = false), fontSize = 16.sp, lineHeight = 20.sp,
-                        color = if (task.priority < 0 || done) Color(0xFFCCCCD1) else Bright,
+                    Text(task.title, Modifier.weight(1f, fill = false).semantics {
+                        if (task.priority != 0) stateDescription =
+                            if (task.priority > 0) "Высокий приоритет" else "Низкий приоритет"
+                    }, fontSize = 16.sp, lineHeight = 20.sp,
+                        color = if (done) Color(0xFFCCCCD1) else Bright,
                         fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (task.pinned && !done) Box(Modifier.padding(start = 4.dp).semantics { contentDescription = "Закреплено" }) {
                         Symbol(Glyph.PIN, 16.dp, Quiet)
