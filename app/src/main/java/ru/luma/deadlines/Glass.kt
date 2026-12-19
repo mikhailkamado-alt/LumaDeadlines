@@ -1,5 +1,8 @@
 package ru.luma.deadlines
 
+import android.animation.ValueAnimator
+import android.view.HapticFeedbackConstants
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -45,30 +48,24 @@ internal val Amber = Color(0xFFD8B17E)
 internal val Green = Color(0xFF8EB9A1)
 internal val LumaCurve = CubicBezierEasing(.18f, .76f, .19f, 1f)
 
-private val faintEdge = Brush.verticalGradient(
-    0f to Color(0x45FFFFFF), .45f to Color(0x18FFFFFF), 1f to Color(0x30FFFFFF)
-)
-private val brightEdge = Brush.verticalGradient(
-    0f to Color(0x70FFFFFF), .50f to Color(0x28FFFFFF), 1f to Color(0x48FFFFFF)
-)
+private val faintEdge = Brush.verticalGradient(listOf(Color(0x26FFFFFF), Color(0x22FFFFFF)))
+private val brightEdge = Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x44FFFFFF)))
 
 internal enum class Glass(val fill: Brush, val edge: Brush = faintEdge) {
-    CARD(Brush.verticalGradient(listOf(Color(0xFF141414), Color(0xFF0D0D0D)))),
+    CARD(Brush.verticalGradient(listOf(Color(0xFF131313), Color(0xFF0D0D0D), Color(0xFF0A0A0A)))),
     HIGH_PRIORITY(Brush.verticalGradient(0f to Color(0xFF44262E), .22f to Color(0xFF2D131C),
         .72f to Color(0xFF200E15), 1f to Color(0xFF271019)),
         Brush.verticalGradient(listOf(Color(0xA6BC858F), Color(0x666B3845)))),
     LOW_PRIORITY(Brush.verticalGradient(0f to Color(0xFF263F34), .22f to Color(0xFF14291F),
         .72f to Color(0xFF0D1D16), 1f to Color(0xFF10241A)),
         Brush.verticalGradient(listOf(Color(0xA68BAF9D), Color(0x66507562)))),
-    TRACK(Brush.verticalGradient(listOf(Color(0xFF141414), Color(0xFF0D0D0D)))),
-    FIELD(Brush.verticalGradient(listOf(Color(0xFF141414), Color(0xFF0D0D0D)))),
-    BUTTON(Brush.verticalGradient(listOf(Color(0xFF202020), Color(0xFF141414)))),
-    SELECTED(Brush.verticalGradient(listOf(Color(0xFF292929), Color(0xFF202020))), brightEdge),
-    FLOATING(Brush.verticalGradient(0f to Color(0xFF353535), .22f to Color(0xFF202020),
-        1f to Color(0xFF141414)), brightEdge),
-    SILVER(Brush.verticalGradient(listOf(Color(0xFFF5F5F5), Color(0xFFCFCFCF))), brightEdge),
-    PANEL(Brush.verticalGradient(0f to Color(0xFF141414), .15f to Color(0xFF0D0D0D),
-        1f to Color.Black), brightEdge)
+    TRACK(Brush.verticalGradient(listOf(Color(0xFF131313), Color(0xFF0D0D0D), Color(0xFF0A0A0A)))),
+    FIELD(Brush.verticalGradient(listOf(Color(0xFF191919), Color(0xFF141414), Color(0xFF101010)))),
+    BUTTON(Brush.verticalGradient(listOf(Color(0xFF191919), Color(0xFF141414), Color(0xFF101010)))),
+    SELECTED(Brush.verticalGradient(listOf(Color(0xFF272727), Color(0xFF202020), Color(0xFF1A1A1A))), brightEdge),
+    FLOATING(Brush.verticalGradient(listOf(Color(0xFF272727), Color(0xFF202020), Color(0xFF1A1A1A))), brightEdge),
+    SILVER(Brush.verticalGradient(listOf(Color(0xFF272727), Color(0xFF202020), Color(0xFF1A1A1A))), brightEdge),
+    PANEL(Brush.verticalGradient(listOf(Color(0xFF131313), Color(0xFF0D0D0D), Color(0xFF0A0A0A))), faintEdge)
 }
 
 internal fun Modifier.glass(style: Glass, radius: Dp, topOnly: Boolean = false): Modifier {
@@ -78,7 +75,7 @@ internal fun Modifier.glass(style: Glass, radius: Dp, topOnly: Boolean = false):
 }
 
 /**
- * LumaText Glass.touch: .976 scale, 95/175 ms, (.18,.76,.19,1).
+ * LumaText Glass.touch: .97 scale, 95/175 ms, (.18,.76,.19,1).
  * Observe down in the initial pass for instant feedback inside scroll containers.
  * Click, cancellation, focus and accessibility still belong to Compose.
  */
@@ -94,18 +91,20 @@ internal fun Modifier.lumaAction(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     var touching by remember { mutableStateOf(false) }
-    val down = enabled && (touching || pressed)
+    val down = enabled && ValueAnimator.areAnimatorsEnabled() && (touching || pressed)
+    val view = LocalView.current
+    val action: () -> Unit = { view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); onClick() }
     val amount = animateFloatAsState(
         if (down) 1f else 0f, tween(if (down) 95 else 175, easing = LumaCurve), label = "press"
     )
     val tap = if (selectedTab != null) {
-        Modifier.selectable(selectedTab, source, null, enabled, Role.Tab, onClick)
+        Modifier.selectable(selectedTab, source, null, enabled, Role.Tab, action)
     } else {
-        Modifier.clickable(source, null, enabled, clickLabel, Role.Button, onClick)
+        Modifier.clickable(source, null, enabled, clickLabel, Role.Button, action)
     }
     return this
         .graphicsLayer {
-            val scale = 1f - .024f * amount.value
+            val scale = 1f - .03f * amount.value
             scaleX = scale
             scaleY = scale
             alpha = if (enabled) 1f else .65f
@@ -143,7 +142,7 @@ internal fun GlassButton(
     val save = style == Glass.SILVER
     val add = style == Glass.FLOATING
     Row(
-        modifier.lumaAction(onClick, if (add) 40.dp else 16.dp, style, enabled)
+        modifier.lumaAction(onClick, if (add) 40.dp else 30.dp, style, enabled)
             .heightIn(min = if (save || add) 56.dp else 48.dp)
             .padding(horizontal = if (add) 21.dp else 7.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
@@ -153,7 +152,7 @@ internal fun GlassButton(
             Spacer(Modifier.width(if (add) 10.dp else 6.dp))
         }
         Text(
-            text, color = if (save) Color.Black else Bright, textAlign = TextAlign.Center,
+            text, color = Bright, textAlign = TextAlign.Center,
             fontSize = (if (save) 19 else if (add) 17 else 14).sp,
             lineHeight = (if (save || add) 24 else 19).sp,
             fontWeight = if (save || add) FontWeight.SemiBold else FontWeight.Medium
@@ -228,4 +227,12 @@ internal fun Symbol(glyph: Glyph, side: Dp, color: Color = Bright) {
             }
         }
     }
+}
+
+internal fun cardGlass(priority: Int, done: Boolean, bin: Boolean, selected: Boolean): Glass = when {
+    selected -> Glass.SELECTED
+    done || bin -> Glass.CARD
+    priority > 0 -> Glass.HIGH_PRIORITY
+    priority < 0 -> Glass.LOW_PRIORITY
+    else -> Glass.CARD
 }

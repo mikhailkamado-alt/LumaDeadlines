@@ -29,7 +29,12 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -126,25 +131,28 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                     val font = when {
                         small || large -> 21
                         selecting -> 23
-                        main -> if (LocalConfiguration.current.screenWidthDp < 370) 20 else 25
+                        main -> if (LocalConfiguration.current.screenWidthDp < 355) 22 else 26
                         else -> 31
                     }
-                    if (main && !selecting) {
-                        Image(painterResource(R.drawable.brand_mark), contentDescription = null,
-                            modifier = Modifier.size(28.dp))
+                    val brand = main && !selecting
+                    val styledTitle = buildAnnotatedString {
+                        if (brand) {
+                            withStyle(SpanStyle(color = Bright)) { append("Luma") }
+                            withStyle(SpanStyle(color = Quiet)) { append("Deadlines") }
+                        } else append(title)
                     }
-                    Text(title, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
+                    Text(styledTitle, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
                         color = Bright, fontSize = font.sp, lineHeight = (font + 5).sp,
                         fontWeight = FontWeight.Bold, letterSpacing = (-.65).sp,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
                     when {
                         selecting -> IconTap(Glyph.CHECK, "Выбрать все или снять выделение", {
                             val ids = board.rows().mapTo(linkedSetOf()) { it.task.id }
                             selected = if (selected == ids) emptySet() else ids
                         }, Glass.BUTTON)
                         main -> {
-                            IconTap(Glyph.CALENDAR, "Календарь", { model.go(Page.CALENDAR, today) })
-                            IconTap(Glyph.MORE, "Меню", { dialog = "menu" })
+                            IconTap(Glyph.CALENDAR, "Календарь", { model.go(Page.CALENDAR, today) }, Glass.BUTTON)
+                            IconTap(Glyph.MORE, "Меню", { dialog = "menu" }, Glass.BUTTON)
                         }
                         isCalendar -> IconTap(Glyph.CALENDAR, "Сегодня", { model.go(Page.CALENDAR, today) })
                         isTrash -> IconTap(Glyph.MORE, "Действия с корзиной", { dialog = "bin" })
@@ -179,6 +187,17 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                     LazyColumn(Modifier.fillMaxSize(), state = scroll,
                         contentPadding = PaddingValues(bottom = if (large) 135.dp else 102.dp)) {
                         item("top") { Spacer(Modifier.height(if (page == Page.DONE) 16.dp else 2.dp)) }
+                        if (main && !selecting) {
+                            item("cover", "cover") {
+                                Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)
+                                    .height(if (small) 76.dp else 120.dp)
+                                    .glass(Glass.CARD, 30.dp).clip(RoundedCornerShape(30.dp)),
+                                    contentAlignment = Alignment.Center) {
+                                    Image(painterResource(R.drawable.deadlines_cover), contentDescription = null,
+                                        modifier = Modifier.fillMaxHeight().fillMaxWidth())
+                                }
+                            }
+                        }
                         if (isCalendar) {
                             item("grid") {
                                 CalendarGrid(nav.day, data.day, board.dots) { model.go(Page.CALENDAR, it) }
@@ -203,7 +222,7 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                         } else {
                             fun androidx.compose.foundation.lazy.LazyListScope.taskRows(rows: List<TaskRow>) {
                                 items(rows, key = { it.task.id }, contentType = { "task" }) { row ->
-                                    card(row, Modifier.animateItem(fadeInSpec = tween(130),
+                                    card(row, Modifier.animateItem(fadeInSpec = tween(220, easing = LumaCurve),
                                         placementSpec = tween(215, easing = LumaCurve), fadeOutSpec = tween(170)))
                                 }
                             }
@@ -326,13 +345,8 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
     val task = row.task
     val done = task.completedAt != null
     val bin = task.deletedAt != null
-    val cardStyle = when {
-        selected -> Glass.SELECTED
-        done || bin -> Glass.CARD
-        task.priority > 0 -> Glass.HIGH_PRIORITY
-        task.priority < 0 -> Glass.LOW_PRIORITY
-        else -> Glass.CARD
-    }
+    val cardStyle = cardGlass(task.priority, done, bin, selected)
+    val view = LocalView.current
     val below = LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenWidthDp < 345 ||
         row.badge.length > 14 || bin
     var dx by remember { mutableFloatStateOf(0f) }
@@ -384,6 +398,7 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
                     val point = position?.takeIf { it.isAttached }?.let {
                         it.positionInRoot() + Offset(it.size.width/2f, it.size.height/2f)
                     }
+                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
                     toggle(point ?: Offset.Zero)
                 }, contentAlignment = Alignment.Center) {
                 if (bin && !selecting) Symbol(Glyph.BACK, 21.dp) else CheckIcon(checked, done && !selecting)

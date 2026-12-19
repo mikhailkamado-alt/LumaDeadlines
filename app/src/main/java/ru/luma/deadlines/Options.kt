@@ -29,7 +29,7 @@ import androidx.compose.ui.window.Dialog
 @Composable
 fun Panel(label: String, dismiss: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
     Dialog(onDismissRequest = dismiss) {
-        Column(Modifier.fillMaxWidth().glass(Glass.PANEL, 24.dp).verticalScroll(rememberScrollState())
+        Column(Modifier.fillMaxWidth().glass(Glass.PANEL, 27.dp).verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 17.dp)) {
             Text(label, fontWeight = FontWeight.Bold, color = Bright, fontSize = 21.sp,
                 lineHeight = 26.sp, modifier = Modifier.padding(bottom = 13.dp).semantics { heading() })
