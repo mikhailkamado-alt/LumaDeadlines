@@ -2,13 +2,16 @@
 <p align="center">Offline deadline and task organizer · Luma Glass · Android</p>
 <p align="center"><a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases/tag/v1.2.4">Download APK · v1.2.4</a> · <a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases">All releases</a></p>
 
+<p align="center"><a href="docs/images/LumaDeadlines.jpg"><img src="docs/images/LumaDeadlines.jpg" width="420" alt="LumaDeadlines — active tasks"></a></p>
+
 ## Features
 
 - Organize tasks by due date
 - Track active and completed tasks
 - Set task priorities
 
-## Screenshots · v1.1
+<details>
+<summary>Archived screenshots · v1.1</summary>
 
 Archived screenshots in Russian. The current interface may differ.
 
@@ -17,6 +20,8 @@ Archived screenshots in Russian. The current interface may differ.
   <a href="docs/images/screens/dead11-calendar.webp"><img src="docs/images/screens/dead11-calendar.webp" width="240" alt="LumaDeadlines calendar"></a>
   <a href="docs/images/screens/dead11-add.webp"><img src="docs/images/screens/dead11-add.webp" width="240" alt="LumaDeadlines add"></a>
 </p>
+
+</details>
 
 ## Design
 
