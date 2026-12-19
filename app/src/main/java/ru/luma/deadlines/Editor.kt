@@ -109,7 +109,7 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
             fontSize = (if (editing) 26 else 29).sp, lineHeight = 34.sp,
             fontWeight = FontWeight.Bold, color = Bright, letterSpacing = (-.5).sp,
             modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(21.dp))
+        Spacer(Modifier.height(14.dp))
         Field(
             value = form.title, hint = "Название", enabled = enabled, invalid = form.titleError,
             modifier = Modifier.focusRequester(titleFocus), action = ImeAction.Next,
@@ -127,19 +127,13 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
             action = ImeAction.Done, keys = KeyboardActions(onDone = { dismissInput() }),
             onChange = { subject -> model.change { it.copy(subject = subject) } }
         )
-        Spacer(Modifier.height(19.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Срок сдачи", fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-                color = Bright, modifier = Modifier.semantics { heading() })
-            if (!compact) {
-                Spacer(Modifier.width(6.dp))
-                Text(dateText(form.day), Modifier.weight(1f), fontSize = 14.sp,
-                    color = Quiet, textAlign = TextAlign.End)
-            }
-        }
-        if (compact) Text(dateText(form.day), color = Quiet, fontSize = 14.sp)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(13.dp))
+        Text("Срок сдачи", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Bright)
+        Spacer(Modifier.height(7.dp))
         val chooseDate = { dismissInput(); picker = "date" }
+        Text(dateText(form.day), Modifier.fillMaxWidth().lumaAction(chooseDate, 14.dp, Glass.FIELD, enabled)
+            .padding(horizontal = 15.dp, vertical = 13.dp), color = Bright, fontSize = 16.sp)
+        Spacer(Modifier.height(8.dp))
         val custom = form.day != today && form.day != today + 1
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             repeat(2) { offset ->
@@ -157,10 +151,10 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
             Spacer(Modifier.height(8.dp))
             DateButton(Modifier.fillMaxWidth(), custom, enabled, chooseDate)
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(9.dp))
         Row(Modifier.fillMaxWidth().glass(Glass.FIELD, 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).lumaAction({ dismissInput(); picker = "time" },
-                enabled = enabled, clickLabel = "Выбрать время").heightIn(min = 52.dp)
+                enabled = enabled, clickLabel = "Выбрать время").heightIn(min = 48.dp)
                 .padding(start = 16.dp, end = if (form.minute != null) 0.dp else 13.dp)
                 .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Время", color = Bright, fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -181,7 +175,8 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
                 }
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Additional(form, model) { dismissInput() }
+        Spacer(Modifier.height(15.dp))
         form.message?.let {
             Text(it, color = Red, fontSize = 15.sp, modifier = Modifier.padding(bottom = 10.dp)
                 .semantics { liveRegion = LiveRegionMode.Assertive })
@@ -207,6 +202,7 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            text = { Text("Задание можно восстановить из корзины в течение 7 дней.") },
             title = { Text("Удалить задание?", fontWeight = FontWeight.SemiBold) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; model.delete() }) {
@@ -218,7 +214,10 @@ private fun Form(form: Draft, today: Long, model: DeadlinesModel) {
             }
         )
     }
-    picker?.let { kind -> Picker(kind, form, model) { picker = null } }
+    picker?.let { kind ->
+        Picker(kind, form.day, form.minute, { picker = null },
+            { date -> model.change { it.copy(day = date) } }, { time -> model.change { it.copy(minute = time) } })
+    }
 }
 
 @Composable
@@ -248,7 +247,7 @@ private fun Field(
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = action),
         keyboardActions = keys,
         decorationBox = { input ->
-            Box(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 11.dp),
+            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 11.dp),
                 contentAlignment = Alignment.CenterStart) {
                 if (value.isEmpty()) Text(hint, fontSize = 17.sp, lineHeight = 23.sp, color = Color(0xFFCECED3),
                     modifier = Modifier.clearAndSetSemantics { })
@@ -260,22 +259,23 @@ private fun Field(
 
 // Use Android's compact calendar and 24-hour time dialog, including on Android 8.
 @Composable
-private fun Picker(kind: String, form: Draft, model: DeadlinesModel, onDismiss: () -> Unit) {
+internal fun Picker(kind: String, dayValue: Long, minuteValue: Int?, onDismiss: () -> Unit,
+                    onDay: (Long) -> Unit = {}, onTime: (Int) -> Unit = {}) {
     val base = LocalContext.current
     DisposableEffect(kind, base) {
         val context = ContextThemeWrapper(base, R.style.PickerTheme).apply {
             applyOverrideConfiguration(Configuration().apply { setLocale(Locale("ru", "RU")) })
         }
-        val date = LocalDate.ofEpochDay(form.day)
+        val date = LocalDate.ofEpochDay(dayValue)
         val time = LocalTime.now()
         val dialog = if (kind == "date") {
             DatePickerDialog(context, R.style.PickerTheme, { _, year, month, day ->
-                model.change { it.copy(day = LocalDate.of(year, month + 1, day).toEpochDay()) }
+                onDay(LocalDate.of(year, month + 1, day).toEpochDay())
             }, date.year, date.monthValue - 1, date.dayOfMonth)
         } else {
             TimePickerDialog(context, R.style.PickerTheme, { _, hour, minute ->
-                model.change { it.copy(minute = hour * 60 + minute) }
-            }, form.minute?.div(60) ?: time.hour, form.minute?.rem(60) ?: time.minute, true)
+                onTime(hour * 60 + minute)
+            }, minuteValue?.div(60) ?: time.hour, minuteValue?.rem(60) ?: time.minute, true)
         }
         dialog.setOnDismissListener { onDismiss() }
         dialog.show()

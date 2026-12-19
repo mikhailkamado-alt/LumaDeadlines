@@ -7,12 +7,16 @@ import android.content.IntentFilter
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -35,6 +39,7 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.BLACK)
         )
         if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        if (savedInstanceState == null) route(intent)
         setContent {
             // The sheet has its own window. Its system bar icon colors follow LocalConfiguration.
             val configuration = LocalConfiguration.current
@@ -43,9 +48,22 @@ class MainActivity : ComponentActivity() {
                     uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or Configuration.UI_MODE_NIGHT_YES
                 }
             }
-            CompositionLocalProvider(LocalConfiguration provides night) {
+            CompositionLocalProvider(LocalConfiguration provides night, LocalContentColor provides Bright) {
                 MaterialTheme(colorScheme = NightColors) { DeadlinesScreen(model) }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        route(intent)
+    }
+
+    private fun route(intent: Intent) {
+        when (intent.action) {
+            EDIT -> model.edit(intent.getLongExtra("id", -1))
+            ADD -> { model.go(Page.ACTIVE); model.open() }
+            HOME -> { model.close(); model.go(Page.ACTIVE) }
         }
     }
 
@@ -62,6 +80,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         model.refreshClock()
+        lifecycleScope.launch(Dispatchers.IO) { Planner.sync(applicationContext) }
     }
 
     override fun onStop() {

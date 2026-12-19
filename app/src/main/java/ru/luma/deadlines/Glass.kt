@@ -159,7 +159,7 @@ internal fun GlassButton(
     }
 }
 
-internal enum class Glyph { PLUS, CALENDAR, ARROW, CLEAR }
+internal enum class Glyph { PLUS, CALENDAR, ARROW, CLEAR, PIN, BACK, MORE, CATEGORY, NOTE, PRIORITY, BELL, REPEAT, TRASH, CHECK, CLOCK, LEFT, UP, DOWN }
 
 @Composable
 internal fun Symbol(glyph: Glyph, side: Dp, color: Color = Bright) {
@@ -168,6 +168,42 @@ internal fun Symbol(glyph: Glyph, side: Dp, color: Color = Bright) {
         fun line(x: Int, y: Int, endX: Int, endY: Int, width: Float = 1.8f) =
             drawLine(color, Offset(u*x, u*y), Offset(u*endX, u*endY), u*width, StrokeCap.Round)
         when (glyph) {
+            Glyph.PIN -> {
+                line(10,2,21,8); line(12,4,8,10); line(8,10,3,11)
+                line(3,11,16,19); line(16,19,15,14); line(15,14,19,7); line(9,15,5,22)
+            }
+            Glyph.MORE -> for (i in 0..2) drawCircle(color, 2*u, Offset(12*u, (5+7*i)*u))
+            Glyph.LEFT -> { line(15,5,8,12); line(8,12,15,19) }
+            Glyph.UP -> { line(5,15,12,8); line(12,8,19,15) }
+            Glyph.DOWN -> { line(5,9,12,16); line(12,16,19,9) }
+            Glyph.BACK -> { line(3,12,21,12); line(3,12,11,4); line(3,12,11,20) }
+            Glyph.CHECK -> { line(4,12,9,17,2.2f); line(9,17,20,6,2.2f) }
+            Glyph.CATEGORY -> {
+                line(2,7,12,2); line(12,2,22,7)
+                for (i in 7..17 step 5) { line(2,i,12,i+5); line(12,i+5,22,i) }
+            }
+            Glyph.NOTE -> {
+                drawRoundRect(color, Offset(3*u,2*u), Size(18*u,20*u), CornerRadius(3*u), style = Stroke(1.7f*u))
+                line(7,7,17,7); line(7,12,17,12); line(7,17,12,17)
+            }
+            Glyph.CLOCK, Glyph.PRIORITY -> {
+                drawCircle(color, 10*u, style = Stroke(1.8f*u))
+                if (glyph == Glyph.CLOCK) { line(12,5,12,12); line(12,12,16,14) }
+                else { line(12,6,12,13,2.1f); drawCircle(color, 1.3f*u, Offset(12*u,17*u)) }
+            }
+            Glyph.BELL -> {
+                drawArc(color,180f,180f,false,Offset(5*u,4*u),Size(14*u,14*u),style=Stroke(1.8f*u))
+                line(12,2,12,4); line(5,11,5,15); line(19,11,19,15)
+                line(5,15,3,18); line(3,18,21,18); line(19,15,21,18); line(10,21,14,21)
+            }
+            Glyph.REPEAT -> {
+                line(3,12,3,6); line(3,6,21,6); line(17,2,21,6); line(21,6,17,10)
+                line(21,12,21,18); line(21,18,3,18); line(7,14,3,18); line(3,18,7,22)
+            }
+            Glyph.TRASH -> {
+                line(3,6,21,6); line(9,3,15,3); line(5,6,6,21); line(6,21,18,21)
+                line(18,21,19,6); line(10,10,10,17); line(14,10,14,17)
+            }
             Glyph.PLUS -> {
                 line(2, 12, 22, 12, 2f)
                 line(12, 2, 12, 22, 2f)

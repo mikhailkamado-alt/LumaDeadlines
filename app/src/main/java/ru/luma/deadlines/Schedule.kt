@@ -8,10 +8,10 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 enum class Group(val label: String) {
-    OVERDUE("Просрочено"), TODAY("Сегодня"), TOMORROW("Завтра"), LATER("Позже")
+    PINNED("Закреплённые"), OVERDUE("Просрочено"), TODAY("Сегодня"), TOMORROW("Завтра"), LATER("Позже")
 }
 
-data class TaskRow(val task: Task, val group: Group?, val badge: String)
+data class TaskRow(val task: Task, val group: Group?, val badge: String, val end: Long = 0)
 data class Section(val group: Group, val items: List<TaskRow>)
 data class Agenda(
     val day: Long,
@@ -50,7 +50,7 @@ private fun badge(task: Task, group: Group?, today: LocalDate): String {
     return if (time == null) name else "$name, $time"
 }
 
-private val byDeadline = compareBy<Task>({ it.dueDay }, { it.dueMinute ?: 1440 }, { it.id })
+val byDeadline = compareBy<Task>({ it.dueDay }, { it.dueMinute ?: 1440 }, { -it.priority }, { it.createdAt }, { it.id })
 private val byCompletion = compareByDescending<Task> { it.completedAt }.thenByDescending { it.id }
 
 /** Called only when Room emits a list, the clock changes or a deadline is reached. */
@@ -58,9 +58,10 @@ fun agenda(tasks: List<Task>, now: Instant, zone: ZoneId): Agenda {
     val today = now.atZone(zone).toLocalDate()
     val day = today.toEpochDay()
     var next = today.plusDays(1).atStartOfDay(zone).toInstant()
-    val buckets = Group.entries.associateWith { mutableListOf<Task>() }
+    val buckets = Group.entries.associateWith { mutableListOf<TaskRow>() }
     val done = mutableListOf<Task>()
     for (task in tasks) {
+        if (task.deletedAt != null) continue
         if (task.completedAt != null) {
             done.add(task)
             continue
@@ -77,13 +78,15 @@ fun agenda(tasks: List<Task>, now: Instant, zone: ZoneId): Agenda {
             task.dueDay == day + 1 -> Group.TOMORROW
             else -> Group.LATER
         }
-        buckets.getValue(group).add(task)
+        val bucket = if (task.pinned) Group.PINNED else group
+        val end = if (task.dueDay in (day - 1)..(day + 1)) expiresAt(task, zone).toEpochMilli() else 0
+        buckets.getValue(bucket).add(TaskRow(task, group, badge(task, group, today), end))
     }
     val active = Group.entries.mapNotNull { group ->
         val items = buckets.getValue(group)
         if (items.isEmpty()) return@mapNotNull null
-        items.sortWith(byDeadline)
-        Section(group, items.map { TaskRow(it, group, badge(it, group, today)) })
+        items.sortWith(compareBy(byDeadline) { it.task })
+        Section(group, items)
     }
     done.sortWith(byCompletion)
     return Agenda(day, active, done.map { TaskRow(it, null, badge(it, null, today)) }, next)

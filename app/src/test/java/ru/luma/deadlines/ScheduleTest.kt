@@ -50,7 +50,7 @@ class ScheduleTest {
             task(5, 0, 900), task(6, 0, 780), task(7, 3, 10), task(8, 2, 900),
             task(9, -1, 700), task(10, -2))
         val state = agenda(list, noon, zone)
-        assertEquals(Group.entries.toList(), state.sections.map { it.group })
+        assertEquals(Group.entries.drop(1), state.sections.map { it.group })
         assertEquals(listOf(10L,9L,3L,6L,5L,1L,4L,8L,2L,7L),
             state.sections.flatMap { it.items.map { row -> row.task.id } })
         assertEquals("До 13:00", state.sections[1].items[0].badge)
