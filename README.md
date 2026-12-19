@@ -1,32 +1,35 @@
+<p align="center"><img src="docs/assets/icon.webp" width="112" alt="Иконка LumaDeadlines"></p>
 <h1 align="center">LumaDeadlines</h1>
-<p align="center">Offline deadline and task organizer · Luma Glass · Android</p>
-<p align="center"><a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases/tag/v1.2.4">Download APK · v1.2.4</a> · <a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases">All releases</a></p>
+<p align="center">Офлайн-планировщик задач и дедлайнов · Luma Glass · Android</p>
+<p align="center"><a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases/tag/v1.2.4">Скачать APK · v1.2.4</a> · <a href="https://github.com/mikhailkamado-alt/LumaDeadlines/releases">Все версии</a></p>
 
-## Features
+## Возможности
 
-- Organize tasks by due date
-- Track active and completed tasks
-- Set task priorities
+- Группировка задач по срокам
+- Активные и выполненные задачи
+- Приоритеты задач
 
-## Design
+## Оформление
 
-AMOLED black, minimal controls and the Luma Glass visual style.
+Чёрный AMOLED-фон, минималистичный интерфейс и фирменный стиль Luma Glass.
 
-## Installation
+## Установка
 
-Download the APK from Releases and open it on your Android device. Only allow installation from a trusted source. APK signatures and device compatibility have not been independently verified.
+Скачайте APK из раздела релизов и откройте его на Android. Разрешайте установку только из доверенных источников.
 
-## Build from source
+Во всех проверенных локальных версиях используется одинаковый сертификат подписи.
 
-Open the project in Android Studio with the appropriate Android SDK and JDK, or run `./gradlew assembleDebug` from the project root if the Gradle wrapper is available.
+Цифровые подписи локальных архивных APK проверены утилитой apksigner. Соответствие загруженных файлов локальным копиям и работоспособность на устройствах отдельно не подтверждены.
 
-See [original project documentation](docs/README-original.md).
+## Сборка из исходного кода
 
-## Version history
+Откройте проект в Android Studio с подходящими Android SDK и JDK. При наличии Gradle Wrapper можно выполнить `./gradlew assembleDebug` в корне проекта.
 
-Historical source snapshots are available through Git tags. See [Releases](https://github.com/mikhailkamado-alt/LumaDeadlines/releases) for archived APKs.
+## История версий
 
-## Luma collection
+Исходники исторических версий доступны по тегам Git, а APK — в [разделе релизов](https://github.com/mikhailkamado-alt/LumaDeadlines/releases).
+
+## Коллекция Luma
 
 - [LumaQR](https://github.com/mikhailkamado-alt/LumaQR)
 - [LumaText](https://github.com/mikhailkamado-alt/LumaText)
