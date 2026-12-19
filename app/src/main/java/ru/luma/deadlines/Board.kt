@@ -19,8 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -184,20 +182,18 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                                 }
                             })
                     }
-                    LazyColumn(Modifier.fillMaxSize(), state = scroll,
+                    if (empty && !isCalendar) {
+                        val msg = when (page) {
+                            Page.DONE -> "Пока нет выполненных заданий"
+                            Page.TRASH -> "Корзина пуста"
+                            else -> "Нет активных заданий"
+                        }
+                        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Text(msg, color = Quiet, textAlign = TextAlign.Center, fontSize = 17.sp)
+                        }
+                    } else LazyColumn(Modifier.fillMaxSize(), state = scroll,
                         contentPadding = PaddingValues(bottom = if (large) 135.dp else 102.dp)) {
                         item("top") { Spacer(Modifier.height(if (page == Page.DONE) 16.dp else 2.dp)) }
-                        if (main && !selecting) {
-                            item("cover", "cover") {
-                                Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)
-                                    .height(if (small) 76.dp else 120.dp)
-                                    .glass(Glass.CARD, 30.dp).clip(RoundedCornerShape(30.dp)),
-                                    contentAlignment = Alignment.Center) {
-                                    Image(painterResource(R.drawable.deadlines_cover), contentDescription = null,
-                                        modifier = Modifier.fillMaxHeight().fillMaxWidth())
-                                }
-                            }
-                        }
                         if (isCalendar) {
                             item("grid") {
                                 CalendarGrid(nav.day, data.day, board.dots) { model.go(Page.CALENDAR, it) }
@@ -209,15 +205,9 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                                 color = Quiet, modifier = Modifier.padding(vertical = 13.dp, horizontal = 4.dp))
                         }
                         if (empty) item("empty") {
-                            val msg = when (page) {
-                                Page.DONE -> "Пока нет выполненных заданий"
-                                Page.TRASH -> "Корзина пуста"
-                                Page.ACTIVE -> "Нет активных заданий"
-                                Page.CALENDAR -> "На этот день заданий нет"
-                            }
-                            Box(if (isCalendar) Modifier.fillMaxWidth().padding(top = 18.dp)
-                                else Modifier.fillParentMaxHeight(.72f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                Text(msg, color = Quiet, textAlign = TextAlign.Center, fontSize = 17.sp)
+                            Box(Modifier.fillMaxWidth().padding(top = 18.dp), contentAlignment = Alignment.Center) {
+                                Text("На этот день заданий нет", color = Quiet,
+                                    textAlign = TextAlign.Center, fontSize = 17.sp)
                             }
                         } else {
                             fun androidx.compose.foundation.lazy.LazyListScope.taskRows(rows: List<TaskRow>) {
