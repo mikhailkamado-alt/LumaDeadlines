@@ -8,17 +8,27 @@
 - Track active and completed tasks
 - Set task priorities
 
+## Screenshots · v1.1
+
+Archived screenshots in Russian. The current interface may differ.
+
+<p align="center">
+  <a href="docs/images/screens/dead11-main.webp"><img src="docs/images/screens/dead11-main.webp" width="240" alt="LumaDeadlines main"></a>
+  <a href="docs/images/screens/dead11-calendar.webp"><img src="docs/images/screens/dead11-calendar.webp" width="240" alt="LumaDeadlines calendar"></a>
+  <a href="docs/images/screens/dead11-add.webp"><img src="docs/images/screens/dead11-add.webp" width="240" alt="LumaDeadlines add"></a>
+</p>
+
 ## Design
 
 AMOLED black, minimal controls and the Luma Glass visual style.
 
 ## Installation
 
-Download the APK from Releases and open it on your Android device. Only allow installation from a trusted source. APK signatures and device compatibility have not been independently verified.
+Download the APK from Releases and open it on your Android device. Only allow installation from a trusted source. Check the [SHA-256 hashes](SHA256SUMS), [signing certificates](SIGNING.md) and [update compatibility](COMPATIBILITY.md) before installing.
 
 ## Build from source
 
-Open the project in Android Studio with the appropriate Android SDK and JDK, or run `./gradlew assembleDebug` from the project root if the Gradle wrapper is available.
+Open the project in Android Studio with the appropriate Android SDK and JDK, or run `./gradlew assembleDebug` from the project root.
 
 See [original project documentation](docs/README-original.md).
 
