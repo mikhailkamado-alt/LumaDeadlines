@@ -328,6 +328,9 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
     val bin = task.deletedAt != null
     val cardStyle = when {
         selected -> Glass.SELECTED
+        done || bin -> Glass.CARD
+        task.priority > 0 -> Glass.HIGH_PRIORITY
+        task.priority < 0 -> Glass.LOW_PRIORITY
         else -> Glass.CARD
     }
     val below = LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenWidthDp < 345 ||
