@@ -249,7 +249,7 @@ private fun Field(
         decorationBox = { input ->
             Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 11.dp),
                 contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(hint, fontSize = 17.sp, lineHeight = 23.sp, color = Color(0xFFCECED3),
+                if (value.isEmpty()) Text(hint, fontSize = 17.sp, lineHeight = 23.sp, color = Quiet,
                     modifier = Modifier.clearAndSetSemantics { })
                 input()
             }

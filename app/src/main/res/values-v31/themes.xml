@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Deadlines" parent="Theme.Deadlines.Base">
         <item name="android:windowSplashScreenBackground">@color/amoled</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/calendar_mark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/icon_plate</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 </resources>

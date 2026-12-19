@@ -65,8 +65,8 @@ class DeadlinesWidget : AppWidgetProvider() {
                         else row.badge
                     v.setTextViewText(R.id.deadline, due)
                     v.setTextColor(R.id.deadline, when (row.group) {
-                        Group.OVERDUE -> 0xFFFF9995.toInt()
-                        Group.TODAY -> 0xFFFFCE7A.toInt()
+                        Group.OVERDUE -> 0xFFD58D89.toInt()
+                        Group.TODAY -> 0xFFD8B17E.toInt()
                         else -> 0xFFCECED3.toInt()
                     })
                     v.setOnClickPendingIntent(R.id.entry, openApp(c, EDIT, task.id))

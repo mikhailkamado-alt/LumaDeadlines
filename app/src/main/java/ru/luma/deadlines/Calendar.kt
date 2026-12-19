@@ -55,7 +55,7 @@ fun CalendarGrid(selected: Long, today: Long, dots: Map<Long, Set<Group?>>, choo
                     val marks = dots[day].orEmpty()
                     val chosen = day == selected
                     val mod = when {
-                        chosen -> Modifier.glass(Glass.SILVER, 32.dp)
+                        chosen -> Modifier.glass(Glass.SELECTED, 32.dp)
                         day == today -> Modifier.border(1.dp, Quiet, CircleShape)
                         else -> Modifier
                     }
@@ -69,14 +69,14 @@ fun CalendarGrid(selected: Long, today: Long, dots: Map<Long, Set<Group?>>, choo
                             verticalArrangement = Arrangement.Center) {
                             Text((d+1).toString(), Modifier.clearAndSetSemantics { }, textAlign = TextAlign.Center,
                                 fontSize = (if (compact) 14 else 17).sp, lineHeight = 20.sp,
-                                color = if (chosen) Color.Black else Bright, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal)
+                                color = Bright, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal)
                             Row(Modifier.height(7.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 marks.forEach { group ->
                                     val color = when (group) {
-                                        Group.OVERDUE -> Color(0xFFFF5457)
-                                        Group.TODAY -> if (chosen) Color(0xFFF29F22) else Amber
-                                        null -> Color(0xFF686870)
-                                        else -> Color(0xFFA8A8B1)
+                                        Group.OVERDUE -> Red
+                                        Group.TODAY, Group.TOMORROW -> Amber
+                                        null -> Green
+                                        else -> Quiet
                                     }
                                     Box(Modifier.size(6.dp).background(color, CircleShape))
                                 }

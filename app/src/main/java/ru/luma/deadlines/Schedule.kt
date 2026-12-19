@@ -66,12 +66,13 @@ fun agenda(tasks: List<Task>, now: Instant, zone: ZoneId): Agenda {
             done.add(task)
             continue
         }
+        val end = if (task.dueDay in (day - 1)..(day + 1)) expiresAt(task, zone) else null
         val group = when {
             task.dueDay < day -> Group.OVERDUE
             task.dueDay == day -> {
-                val end = expiresAt(task, zone)
-                if (end <= now) Group.OVERDUE else {
-                    if (end < next) next = end
+                val todayEnd = requireNotNull(end)
+                if (todayEnd <= now) Group.OVERDUE else {
+                    if (todayEnd < next) next = todayEnd
                     Group.TODAY
                 }
             }
@@ -79,8 +80,7 @@ fun agenda(tasks: List<Task>, now: Instant, zone: ZoneId): Agenda {
             else -> Group.LATER
         }
         val bucket = if (task.pinned) Group.PINNED else group
-        val end = if (task.dueDay in (day - 1)..(day + 1)) expiresAt(task, zone).toEpochMilli() else 0
-        buckets.getValue(bucket).add(TaskRow(task, group, badge(task, group, today), end))
+        buckets.getValue(bucket).add(TaskRow(task, group, badge(task, group, today), end?.toEpochMilli() ?: 0))
     }
     val active = Group.entries.mapNotNull { group ->
         val items = buckets.getValue(group)

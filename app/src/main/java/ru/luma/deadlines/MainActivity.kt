@@ -90,8 +90,8 @@ class MainActivity : ComponentActivity() {
 }
 
 private val NightColors = darkColorScheme(
-    background = Color.Black, onBackground = Bright, surface = Color(0xFF0C0C0C),
-    surfaceContainerHigh = Color(0xFF1C1C1D), onSurface = Bright, onSurfaceVariant = Quiet,
+    background = Color.Black, onBackground = Bright, surface = Color(0xFF0D0D0D),
+    surfaceContainerHigh = Color(0xFF141414), onSurface = Bright, onSurfaceVariant = Quiet,
     primary = Bright, onPrimary = Color.Black, secondary = Bright, error = Red,
-    outline = Color(0xFF737378), scrim = Color.Black
+    outline = Muted, scrim = Color.Black
 )

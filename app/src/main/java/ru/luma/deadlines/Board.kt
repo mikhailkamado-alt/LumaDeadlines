@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -119,16 +121,22 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                         selecting -> "Выбрано · ${selected.size}"
                         isCalendar -> "Календарь"
                         isTrash -> "Корзина"
-                        else -> "Дедлайны"
+                        else -> "LumaDeadlines"
                     }
                     val font = when {
                         small || large -> 21
                         selecting -> 23
+                        main -> if (LocalConfiguration.current.screenWidthDp < 370) 20 else 25
                         else -> 31
+                    }
+                    if (main && !selecting) {
+                        Image(painterResource(R.drawable.brand_mark), contentDescription = null,
+                            modifier = Modifier.size(28.dp))
                     }
                     Text(title, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() },
                         color = Bright, fontSize = font.sp, lineHeight = (font + 5).sp,
-                        fontWeight = FontWeight.Bold, letterSpacing = (-.65).sp)
+                        fontWeight = FontWeight.Bold, letterSpacing = (-.65).sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
                     when {
                         selecting -> IconTap(Glyph.CHECK, "Выбрать все или снять выделение", {
                             val ids = board.rows().mapTo(linkedSetOf()) { it.task.id }
@@ -213,7 +221,7 @@ fun DeadlinesScreen(model: DeadlinesModel) {
                 horizontalAlignment = Alignment.End) {
                 SnackbarHost(snackbar) { data ->
                     Snackbar(data, modifier = Modifier.padding(bottom = 12.dp), shape = RoundedCornerShape(18.dp),
-                        containerColor = Color(0xFF262627), contentColor = Bright, actionColor = Amber)
+                        containerColor = Color(0xFF202020), contentColor = Bright, actionColor = Amber)
                 }
                 if (selecting) {
                     GlassButton("Действия · ${selected.size}", {
@@ -303,7 +311,7 @@ private fun Tabs(done: Boolean, select: (Boolean) -> Unit) {
                     .heightIn(min = 48.dp).padding(vertical = 9.dp),
                     contentAlignment = Alignment.Center) {
                     Text(if (completed) "Выполненные" else "Активные", fontSize = font,
-                        color = if (chosen) Bright else Color(0xFFD4D4D6),
+                        color = if (chosen) Bright else Quiet,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
                         textAlign = TextAlign.Center)
                 }
@@ -320,9 +328,6 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
     val bin = task.deletedAt != null
     val cardStyle = when {
         selected -> Glass.SELECTED
-        done || bin -> Glass.CARD
-        task.priority > 0 -> Glass.HIGH_PRIORITY
-        task.priority < 0 -> Glass.LOW_PRIORITY
         else -> Glass.CARD
     }
     val below = LocalDensity.current.fontScale > 1.15f || LocalConfiguration.current.screenWidthDp < 345 ||
@@ -353,7 +358,7 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
     Box(modifier.fillMaxWidth().padding(bottom = 9.dp).clip(RoundedCornerShape(17.dp)).then(gesture)) {
         if (dragging || shifted.value != 0f) {
             val left = dx < 0
-            Box(Modifier.matchParentSize().background(if (left) Color(0xFF742B2B) else Color(0xFF294538))
+            Box(Modifier.matchParentSize().background(if (left) Color(0xFF301C1C) else Color(0xFF182A21))
                 .padding(horizontal = 21.dp), contentAlignment = if (left) Alignment.CenterEnd else Alignment.CenterStart) {
                 Symbol(if (left) Glyph.TRASH else if (done) Glyph.BACK else Glyph.CHECK, 22.dp)
             }
@@ -378,7 +383,7 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
                     }
                     toggle(point ?: Offset.Zero)
                 }, contentAlignment = Alignment.Center) {
-                if (bin && !selecting) Symbol(Glyph.BACK, 21.dp) else CheckIcon(checked)
+                if (bin && !selecting) Symbol(Glyph.BACK, 21.dp) else CheckIcon(checked, done && !selecting)
             }
             Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -386,7 +391,7 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
                         if (task.priority != 0) stateDescription =
                             if (task.priority > 0) "Высокий приоритет" else "Низкий приоритет"
                     }, fontSize = 16.sp, lineHeight = 20.sp,
-                        color = if (done) Color(0xFFCCCCD1) else Bright,
+                        color = if (done) Color(0xFFBDBDBD) else Bright,
                         fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     if (task.pinned && !done) Box(Modifier.padding(start = 4.dp).semantics { contentDescription = "Закреплено" }) {
                         Symbol(Glyph.PIN, 16.dp, Quiet)
@@ -397,6 +402,9 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
                     Text(task.subject, color = Quiet, fontSize = 14.sp, lineHeight = 18.sp,
                         maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
+                if (task.priority != 0 && !done && !bin) Text(
+                    if (task.priority > 0) "↑ Высокий приоритет" else "↓ Низкий приоритет",
+                    color = Quiet, fontSize = 12.sp, lineHeight = 16.sp)
                 if (bin) Text(if (done) "Выполнено" else "Активное", fontSize = 13.sp, color = Quiet)
                 if (below) Badge(row, minute, day, true, if (selecting || bin) null else reschedule)
             }
@@ -406,10 +414,11 @@ private fun TaskCard(row: TaskRow, modifier: Modifier, minute: State<Long>, day:
 }
 @Composable
 private fun Badge(row: TaskRow, minute: State<Long>, day: Long, below: Boolean, click: (() -> Unit)?) {
-    val ink = when (row.group) {
-        Group.OVERDUE -> Red
-        Group.TODAY -> Amber
-        else -> Color(0xFFDCDCE0)
+    val ink = when {
+        row.task.completedAt != null && row.task.deletedAt == null -> Green
+        row.group == Group.OVERDUE -> Red
+        row.group == Group.TODAY || row.group == Group.TOMORROW -> Amber
+        else -> Quiet
     }
     val shape = RoundedCornerShape(10.dp)
     val target = if (click == null) Modifier else Modifier.lumaAction(click, 12.dp, clickLabel = "Перенести срок")
@@ -418,8 +427,8 @@ private fun Badge(row: TaskRow, minute: State<Long>, day: Long, below: Boolean, 
         horizontalAlignment = if (below) Alignment.Start else Alignment.End,
         verticalArrangement = Arrangement.Center) {
         Text(row.badge, color = ink, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium,
-            modifier = Modifier.background(ink.copy(alpha = .14f), shape)
-                .border(.65.dp, ink.copy(alpha = .27f), shape).padding(horizontal = 9.dp, vertical = 5.dp))
+            modifier = Modifier.background(ink.copy(alpha = .07f), shape)
+                .border(.65.dp, ink.copy(alpha = .22f), shape).padding(horizontal = 9.dp, vertical = 5.dp))
         if (row.task.completedAt == null || row.task.deletedAt != null) {
             val live = row.end != 0L || row.task.deletedAt != null
             val label = countdown(row, day, if (live) minute.value else 0L)
@@ -431,11 +440,11 @@ private fun Badge(row: TaskRow, minute: State<Long>, day: Long, below: Boolean, 
 }
 
 @Composable
-private fun CheckIcon(checked: Boolean) {
+private fun CheckIcon(checked: Boolean, completed: Boolean = false) {
     Canvas(Modifier.size(24.dp)) {
         val u = size.width / 24
         if (checked) {
-            drawCircle(Bright)
+            drawCircle(if (completed) Green else Bright)
             drawLine(Color.Black, Offset(6*u, 12*u), Offset(10.3f*u, 16.3f*u), 2.3f*u, StrokeCap.Round)
             drawLine(Color.Black, Offset(10.3f*u, 16.3f*u), Offset(18*u, 8*u), 2.3f*u, StrokeCap.Round)
         } else {
@@ -449,7 +458,7 @@ private fun CheckIcon(checked: Boolean) {
 private fun CheckPulse(center: Offset, onEnd: () -> Unit) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(1f, tween(260, easing = LinearEasing))
+        progress.animateTo(1f, tween(220, easing = LinearEasing))
         onEnd()
     }
     Box(Modifier.absoluteOffset {

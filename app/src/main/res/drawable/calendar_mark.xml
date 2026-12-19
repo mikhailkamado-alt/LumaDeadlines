@@ -1,12 +1,7 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#DEE0E6" android:strokeWidth="2.8" android:pathData="M39,32 H69 Q80,32 80,43 V69 Q80,79 69,79 H39 Q28,79 28,69 V43 Q28,32 39,32 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient android:startX="42" android:startY="32" android:endX="60" android:endY="78" android:startColor="#66686E" android:centerColor="#212226" android:endColor="#080808"/>
-        </aapt:attr>
-    </path>
-    <path android:strokeColor="#F4F4F6" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M42,27 V37 M66,27 V37"/>
-    <path android:strokeColor="#B9BABE" android:strokeWidth="2" android:pathData="M29,45 H79"/>
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.4" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M42,61 L50,69 L65,54"/>
-    <path android:fillColor="#FFBE50" android:pathData="M72,67 a4,4 0,1 0,0.01 0"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="30" android:translateY="29" android:scaleX="0.75" android:scaleY="0.75">
+    <path android:strokeColor="#F5F5F5" android:strokeWidth="4.3" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,12 H49 Q55,12 55,18 V33 M35,55 H12 Q5,55 5,48 V19 Q5,12 12,12 M16,5 V19 M43,5 V19 M6,26 H54"/>
+    <path android:strokeColor="#F5F5F5" android:strokeWidth="4.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M16,39 L24,47 L39,33"/>
+    <path android:fillColor="#F5F5F5" android:pathData="M47,35 C48,35 48,36 48.4,38 C50,44 54,47 60,48.5 Q62,49 60,49.5 C54,51 50,54 48.4,61 Q47,65 46,61 C44,54 40,51 34,49.5 Q32,49 34,48.5 C40,47 44,44 46,38 Q46.5,35 47,35 Z"/>
+    </group>
 </vector>

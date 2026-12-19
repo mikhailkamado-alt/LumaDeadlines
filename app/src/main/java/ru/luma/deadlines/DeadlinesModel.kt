@@ -40,7 +40,7 @@ class DeadlinesModel(private val app: Application) : AndroidViewModel(app) {
     private var opening = false
     val prefs = flow { emitAll(dao.watchPrefs()) }.map { it ?: Prefs() }
         .catch { emit(Prefs()) }.flowOn(Dispatchers.IO)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), Prefs())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Prefs())
 
     private fun source(r: Route) = when (r.page) {
         Page.ACTIVE -> dao.active()
@@ -53,7 +53,7 @@ class DeadlinesModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     val board = combine(route, retries) { r, _ -> r }.flatMapLatest { r ->
-        flow { emitAll(source(r)) }.combine(clock) { tasks, _ -> tasks }.transformLatest { tasks ->
+        flow { emitAll(source(r)) }.distinctUntilChanged().combine(clock) { tasks, _ -> tasks }.transformLatest { tasks ->
             while (true) {
                 val now = Instant.now()
                 val a = agenda(tasks, now, ZoneId.systemDefault())
@@ -77,7 +77,7 @@ class DeadlinesModel(private val app: Application) : AndroidViewModel(app) {
             Log.e("Deadlines", "Read failed", e)
             emit(Board(failed = true, route = r))
         }
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(), Board())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Board())
 
     fun refreshClock() { clock.update { it + 1 } }
     fun retry() { retries.update { it + 1 } }

@@ -58,14 +58,14 @@ internal fun Option(label: String, value: String = "", icon: Glyph? = null, dang
         }
         if (!stacked && value.isNotBlank()) {
             Spacer(Modifier.width(5.dp))
-            Text(value, Modifier.weight(.94f), color = if (value == "Высокий") Red else Quiet,
+            Text(value, Modifier.weight(.94f), color = Quiet,
                 fontSize = 14.sp, lineHeight = 19.sp, textAlign = TextAlign.End, maxLines = 2,
                 overflow = TextOverflow.Ellipsis)
         }
         if (arrow) { Spacer(Modifier.width(6.dp)); Symbol(Glyph.ARROW, 16.dp) }
         if (checked != null) {
-            val x by androidx.compose.animation.core.animateFloatAsState(if (checked) 1f else 0f, label = "switch")
-            Box(Modifier.size(42.dp, 25.dp).background(if (checked) Bright else Color(0xFF424245), CircleShape)
+            val x by androidx.compose.animation.core.animateFloatAsState(if (checked) 1f else 0f, androidx.compose.animation.core.tween(150, easing = LumaCurve), label = "switch")
+            Box(Modifier.size(42.dp, 25.dp).background(if (checked) Bright else Color(0xFF202020), CircleShape)
                 .padding(3.dp)) {
                 Box(Modifier.offset(x = (17*x).dp).size(19.dp).background(if (checked) Color.Black else Bright, CircleShape))
             }
